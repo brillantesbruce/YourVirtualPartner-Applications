@@ -84,15 +84,17 @@ function validateCustomerServiceResult(result) {
     || !Number.isInteger(result.elapsed_seconds) || result.elapsed_seconds < 0 || result.elapsed_seconds > 2700
     || typeof result.auto_submitted !== "boolean"
     || !Array.isArray(result.answers) || result.answers.length !== questions.length
-    || !result.answers.slice(0, 10).every((answer) => Number.isInteger(answer) && answer >= -1 && answer <= 3)
-    || !result.answers.slice(10).every((answer, index) => typeof answer === "string"
-      && answer.length <= (index < 5 ? 1200 : 4000))
+    || !result.answers.slice(0, 10).every((answer) => answer === null
+      || (Number.isInteger(answer) && answer >= -1 && answer <= 3))
+    || !result.answers.slice(10).every((answer, index) => answer === null
+      || (typeof answer === "string" && answer.length <= (index < 5 ? 1200 : 4000)))
   ) return null;
 
   const sectionScores = [0, 0, 0];
   const sectionMaxima = [20, 10, 10];
-  const answers = result.answers.map((response, index) => {
+  const answers = result.answers.map((answer, index) => {
     const question = questions[index];
+    const response = answer === null ? (question.type === "choice" ? -1 : "") : answer;
     let score;
     let candidateAnswer;
     let correctAnswer;
