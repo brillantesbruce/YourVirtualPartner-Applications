@@ -61,6 +61,17 @@ fs.copyFileSync(
   path.join(realEstateDirectory, "questions.js"),
   path.join(realEstateOutput, "questions.js"),
 );
+const customerServiceDirectory = path.join(appsDirectory, "customer-service-skills-assessment");
+const customerServiceOutput = path.join(outputDirectory, "customer-service-skills-assessment");
+fs.mkdirSync(customerServiceOutput, { recursive: true });
+fs.copyFileSync(
+  path.join(customerServiceDirectory, "customer-service-skills-exam.html"),
+  path.join(customerServiceOutput, "index.html"),
+);
+fs.copyFileSync(
+  path.join(customerServiceDirectory, "questions.js"),
+  path.join(customerServiceOutput, "questions.js"),
+);
 copyAppFiles("calculators", [
   "index.html",
   "default_calculator.html",

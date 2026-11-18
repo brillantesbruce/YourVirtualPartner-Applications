@@ -1,4 +1,6 @@
 const { appDefinitions, createAppClient } = require("./app-registry");
+const CUSTOMER_SERVICE_PUBLIC_DATA = require("../../apps/customer-service-skills-assessment/questions");
+const CUSTOMER_SERVICE_ANSWER_KEY = require("./customer-service-answer-key");
 const PROPERTY_MANAGEMENT_PUBLIC_DATA = require("../../apps/property-management-assessment/questions");
 const PROPERTY_MANAGEMENT_ANSWER_KEY = require("./property-management-answer-key");
 const REAL_ESTATE_PUBLIC_DATA = require("../../apps/real-estate-assessment/questions");
@@ -23,6 +25,129 @@ function isNumberBetween(value, min, max) {
 function isSessionId(value) {
   return typeof value === "string"
     && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+function matchesRubric(text, rubric) {
+  return rubric.filter((item) => item.pattern.test(text)
+    && (!item.requires || item.requires.test(text))
+    && (!item.threat || item.threat.test(text)));
+}
+
+function customerServiceTextAnswer(text, index) {
+  const key = CUSTOMER_SERVICE_ANSWER_KEY;
+  const normalizedText = text.replace(/[’‘]/g, "'").replace(/[–—]/g, "-");
+  let earned = 0;
+  let matched = [];
+
+  if (index === 10) {
+    matched = matchesRubric(normalizedText, key.heard);
+    earned = matched.length >= 4 ? 2 : matched.length >= 2 ? 1 : 0;
+  } else if (index === 11) {
+    matched = matchesRubric(normalizedText, key.swaps);
+    earned = matched.length;
+  } else if (index === 12) {
+    matched = matchesRubric(normalizedText, key.voicemail);
+    earned = matched.length >= 3 ? 2 : matched.length > 0 ? 1 : 0;
+  } else if (index === 13) {
+    matched = matchesRubric(normalizedText, key.redFlags).slice(0, 2);
+    earned = matched.length;
+  } else if (index === 14) {
+    matched = matchesRubric(normalizedText, key.followUp);
+    earned = matched.length;
+  } else if (index === 15) {
+    const heardSteps = matchesRubric(normalizedText, key.heard);
+    matched = matchesRubric(normalizedText, key.highPressure).filter((item) => {
+      if (item.name === "Apply the HEARD model") return heardSteps.length >= 3;
+      return true;
+    });
+    earned = matched.length;
+  } else {
+    matched = matchesRubric(normalizedText, key.proactive);
+    earned = matched.length;
+  }
+
+  const maximum = index < 15 ? 2 : 5;
+  return {
+    earned,
+    points: maximum,
+    matched: matched.map((item) => item.name),
+    result: earned === maximum ? "Correct" : earned > 0 ? "Partial" : "Incorrect",
+  };
+}
+
+function validateCustomerServiceResult(result) {
+  const questions = CUSTOMER_SERVICE_PUBLIC_DATA.questions;
+  if (
+    typeof result.candidate_name !== "string" || !result.candidate_name.trim()
+    || result.candidate_name.trim().split(/\s+/).length < 2
+    || result.candidate_name.length > 120
+    || !Number.isInteger(result.elapsed_seconds) || result.elapsed_seconds < 0 || result.elapsed_seconds > 2700
+    || typeof result.auto_submitted !== "boolean"
+    || !Array.isArray(result.answers) || result.answers.length !== questions.length
+    || !result.answers.slice(0, 10).every((answer) => Number.isInteger(answer) && answer >= -1 && answer <= 3)
+    || !result.answers.slice(10).every((answer, index) => typeof answer === "string"
+      && answer.length <= (index < 5 ? 1200 : 4000))
+  ) return null;
+
+  const sectionScores = [0, 0, 0];
+  const sectionMaxima = [20, 10, 10];
+  const answers = result.answers.map((response, index) => {
+    const question = questions[index];
+    let score;
+    let candidateAnswer;
+    let correctAnswer;
+    let explanation;
+
+    if (question.type === "choice") {
+      const key = CUSTOMER_SERVICE_ANSWER_KEY.multipleChoice[index];
+      const correct = response === key.correct;
+      score = {
+        earned: correct ? 2 : 0,
+        points: 2,
+        result: response < 0 ? "Unanswered" : correct ? "Correct" : "Incorrect",
+      };
+      candidateAnswer = response < 0 ? null : `${"ABCD"[response]}) ${question.options[response]}`;
+      correctAnswer = `${"ABCD"[key.correct]}) ${question.options[key.correct]}`;
+      explanation = key.explanation;
+    } else {
+      score = customerServiceTextAnswer(response.trim(), index);
+      candidateAnswer = response.trim() || null;
+      correctAnswer = `Rubric concepts identified: ${score.matched.length ? score.matched.join(", ") : "none"}.`;
+      explanation = score.matched.length
+        ? `Matched marking-guide concepts: ${score.matched.join(", ")}.`
+        : "Automatic rubric checks did not identify a marking-guide concept. The saved response is available for admin review.";
+      score.result = score.earned === 0 && !candidateAnswer ? "Unanswered" : score.result;
+    }
+
+    sectionScores[question.section] += score.earned;
+    return {
+      number: index + 1,
+      topic: CUSTOMER_SERVICE_PUBLIC_DATA.sections[question.section],
+      question: question.prompt,
+      candidateAnswer,
+      correctAnswer,
+      result: score.result,
+      earned: score.earned,
+      points: score.points,
+      explanation,
+    };
+  });
+
+  const total = sectionScores.reduce((sum, score) => sum + score, 0);
+  return {
+    candidate_name: result.candidate_name.trim(),
+    score: total,
+    score_band: total >= 32 ? "Pass" : "Not passed",
+    percentage: Math.round(total / 40 * 100),
+    passed: total >= 32,
+    elapsed_seconds: result.elapsed_seconds,
+    auto_submitted: result.auto_submitted,
+    section_scores: Object.fromEntries(CUSTOMER_SERVICE_PUBLIC_DATA.sections.map((section, index) => [
+      section,
+      `${sectionScores[index]} / ${sectionMaxima[index]}`,
+    ])),
+    answers,
+  };
 }
 
 const DIGITAL_MARKETING_ANSWER_KEY = [
@@ -330,6 +455,7 @@ function validateParaplannerResult(result) {
 }
 
 const validators = {
+  "customer-service-skills-assessment": validateCustomerServiceResult,
   "broker-support-assessment": validateBrokerResult,
   "bookkeeper-assessment": validateBookkeeperResult,
   "training-sandbox": validateTrainingResult,
@@ -398,7 +524,11 @@ exports.handler = async (event) => {
     }
 
     const response = { ok: true, id: data.id };
-    if (["property-management-assessment", "real-estate-assessment"].includes(definition.id)) {
+    if ([
+      "customer-service-skills-assessment",
+      "property-management-assessment",
+      "real-estate-assessment",
+    ].includes(definition.id)) {
       response.result = record;
     }
     return jsonResponse(200, response);

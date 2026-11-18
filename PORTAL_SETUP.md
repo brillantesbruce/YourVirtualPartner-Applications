@@ -17,6 +17,7 @@ connect using server-only service-role keys.
 | `digital-marketing` | `/digital-marketing/` | `digital_marketing_submissions` |
 | `property-management-assessment` | `/property-management-assessment/` | `property_management_submissions` |
 | `real-estate-assessment` | `/real-estate-assessment/` | `real_estate_submissions` |
+| `customer-service-skills-assessment` | `/customer-service-skills-assessment/` | `customer_service_submissions` |
 | Calculators | `/calculators/` | None |
 
 ## Before deploying
@@ -33,6 +34,7 @@ connect using server-only service-role keys.
    - Digital Marketing: `apps/digital-marketing/supabase/schema.sql`
    - Property Management: `apps/property-management-assessment/supabase/schema.sql`
    - Real Estate: `apps/real-estate-assessment/supabase/schema.sql`
+   - Customer Service: `apps/customer-service-skills-assessment/supabase/schema.sql`
 
    These assessment schemas enable RLS and revoke `anon`/`authenticated`
    access. Candidate submissions and admin reads go through the Netlify
@@ -61,6 +63,8 @@ connect using server-only service-role keys.
    | `PROPERTY_MANAGEMENT_SUPABASE_SERVICE_ROLE_KEY` | Property Management service-role key |
    | `REAL_ESTATE_SUPABASE_URL` | Real Estate Supabase project URL |
    | `REAL_ESTATE_SUPABASE_SERVICE_ROLE_KEY` | Real Estate service-role key |
+   | `CUSTOMER_SERVICE_SUPABASE_URL` | Customer Service Supabase project URL |
+   | `CUSTOMER_SERVICE_SUPABASE_SERVICE_ROLE_KEY` | Customer Service service-role key |
 
    URLs are not secrets; service-role keys and `ADMIN_PASSWORD` must be
    configured as secrets. If apps share a Supabase project, repeating that
@@ -82,7 +86,7 @@ environment files containing those values.
 
 ## Local database and end-to-end testing
 
-Local development uses one local Supabase instance containing all eight
+Local development uses one local Supabase instance containing all nine
 assessment tables. This is separate from every hosted Supabase project and
 does not copy or modify production data. The schema is created from
 `supabase/migrations/`.
@@ -109,7 +113,7 @@ does not copy or modify production data. The schema is created from
    Replace each `replace-with-local-service-role-key` placeholder in the
    root `.env` with that value. The local URL is
    `http://127.0.0.1:54321`; one local URL and service-role key are shared
-   across all eight apps. The `.env` file is ignored by Git. Keep its values
+   across all nine apps. The `.env` file is ignored by Git. Keep its values
    local and never use a production service-role key for local testing.
 4. In another terminal, build and start the portal from the repository root:
 
@@ -166,6 +170,7 @@ SQL Editor before deploying:
 | Digital Marketing | `apps/digital-marketing/supabase/session-lock-migration.sql` |
 | Property Management | `apps/property-management-assessment/supabase/session-lock-migration.sql` |
 | Real Estate | `apps/real-estate-assessment/supabase/session-lock-migration.sql` |
+| Customer Service | `apps/customer-service-skills-assessment/supabase/session-lock-migration.sql` |
 
 Each migration safely adds and backfills the session ID on existing rows
 before making it required and unique. Local Supabase applies the combined
