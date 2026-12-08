@@ -103,17 +103,10 @@ function renderResult(result){
   const top=el("div","panel stack"),verdict=el("div","verdict"),score=el("div","score",String(result.score));
   score.append(el("small",""," / 40"));
   verdict.append(score,el("span","pill "+(result.passed?"pass":"fail"),outcome),el("span","muted",result.percentage+"% · pass mark 80%"));
-  top.append(el("span","eyebrow","Results · "+candidateName),verdict,el("p","",result.passed?"You met the required standard.":"Review the course concepts and marking notes below."));
+  top.append(el("span","eyebrow","Results · "+candidateName),verdict,el("p","",result.passed?"You met the required standard.":"Your result has been recorded. Please contact the assessment administrator if you have questions."));
   const sections=el("div","panel stack");sections.append(el("h2","","By section"));
   D.sections.forEach(section=>{const [earned,maximum]=result.section_scores[section].split("/").map(Number),row=el("div","sec");row.append(el("span","",section),el("b","",earned+" / "+maximum));const bar=el("div","bt"),fill=el("i");fill.style.width=(maximum?earned/maximum*100:0)+"%";bar.append(fill);row.append(bar);sections.append(row)});
-  const review=el("div","panel stack");review.append(el("h2","","Answer review"));
-  result.answers.forEach(answer=>{const correct=answer.result==="Correct",item=el("div","rev "+(correct?"ok":answer.earned>0?"part":"no"));
-    item.append(el("span","qnum","Q"+answer.number+" · "+answer.topic+" · "+answer.earned+"/"+answer.points+" marks"),el("p","",answer.question));
-    item.append(el("p","muted","Your response: "+(answer.candidateAnswer||"No response")));
-    if(answer.correctAnswer)item.append(el("p","ok-t",answer.correctAnswer));
-    if(answer.explanation)item.append(el("p","muted",answer.explanation));
-    review.append(item)});
-  root.append(top,sections,review);
+  root.append(top,sections);
 }
 function submit(autoSubmitted=false){
   if(done)return;done=true;clearInterval(timer);$("exam").hidden=true;$("bar").hidden=true;

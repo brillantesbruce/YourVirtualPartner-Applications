@@ -526,8 +526,14 @@ exports.handler = async (event) => {
     }
 
     const response = { ok: true, id: data.id };
-    if ([
-      "customer-service-skills-assessment",
+    if (definition.id === "customer-service-skills-assessment") {
+      response.result = {
+        score: record.score,
+        percentage: record.percentage,
+        passed: record.passed,
+        section_scores: record.section_scores,
+      };
+    } else if ([
       "property-management-assessment",
       "real-estate-assessment",
     ].includes(definition.id)) {
