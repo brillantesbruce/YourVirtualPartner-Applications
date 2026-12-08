@@ -526,18 +526,18 @@ exports.handler = async (event) => {
     }
 
     const response = { ok: true, id: data.id };
-    if (definition.id === "customer-service-skills-assessment") {
+    if ([
+      "customer-service-skills-assessment",
+      "property-management-assessment",
+      "real-estate-assessment",
+    ].includes(definition.id)) {
       response.result = {
         score: record.score,
+        score_band: record.score_band,
         percentage: record.percentage,
         passed: record.passed,
         section_scores: record.section_scores,
       };
-    } else if ([
-      "property-management-assessment",
-      "real-estate-assessment",
-    ].includes(definition.id)) {
-      response.result = record;
     }
     return jsonResponse(200, response);
   } catch (error) {

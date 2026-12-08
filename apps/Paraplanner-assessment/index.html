@@ -184,11 +184,6 @@ td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowra
     </div>
 
     <div class="panel">
-      <h2>Answer review</h2>
-      <div class="review" id="rReview"></div>
-    </div>
-
-    <div class="panel">
       <div class="row">
         <button class="btn" id="copy">Copy results summary</button>
         <span class="note" id="copyMsg" hidden></span>
@@ -369,25 +364,12 @@ function finish(){
   $("rAreas").innerHTML="";
   Object.entries(areas).forEach(([k,[n,c]])=>{const tr=document.createElement("tr");tr.innerHTML='<td></td><td class="n">'+n+'</td><td class="n">'+c+' / '+n+'</td>';tr.firstChild.textContent=k;$("rAreas").appendChild(tr)});
 
-  const rv=$("rReview");rv.innerHTML="";
-  Q.forEach((q,i)=>{
-    const d=document.createElement("div");d.className="rv"+(correct[i]?"":" x");
-    const t=document.createElement("div");t.className="t";t.textContent=(i+1)+". "+q.c+(correct[i]?" · Correct":" · Incorrect");
-    const qq=document.createElement("div");qq.textContent=q.q;
-    const g=document.createElement("div");g.className="a";
-    g.innerHTML="Candidate answer: <b></b>";g.lastChild.textContent=st.ans[i]===null?"No answer (time ran out)":q.o[st.ans[i]];
-    d.append(t,qq,g);
-    if(!correct[i]){const c=document.createElement("div");c.className="a";c.innerHTML="Correct answer: <b></b>";c.lastChild.textContent=q.o[K[i]];d.appendChild(c)}
-    rv.appendChild(d);
-  });
   show("results");
 }
 
 function summary(){
   const r=st.result,modeTxt={q40:"40 sec per question",q60:"60 sec per question",t40:"40 min total"}[st.mode];
-  let s="PARAPLANNER ASSESSMENT RESULTS\nCandidate: "+st.name+"\nCompleted: "+$("rDate").textContent+"\nTiming: "+modeTxt+" (time taken "+fmt(r.elapsed)+")\n\nScore: "+r.score+"/20 ("+Math.round(r.score/20*100)+"%) "+(r.pass?"PASS":"NOT PASSED")+"\nRating: "+r.bn+"\nUnanswered: "+r.un+"\n\nQuestion results:\n";
-  Q.forEach((q,i)=>{s+=(i+1)+". "+q.c+": "+(r.correct[i]?"Correct":(st.ans[i]===null?"Unanswered":"Incorrect"))+"\n"});
-  return s;
+  return "PARAPLANNER ASSESSMENT RESULTS\nCandidate: "+st.name+"\nCompleted: "+$("rDate").textContent+"\nTiming: "+modeTxt+" (time taken "+fmt(r.elapsed)+")\n\nScore: "+r.score+"/20 ("+Math.round(r.score/20*100)+"%) "+(r.pass?"PASS":"NOT PASSED")+"\nRating: "+r.bn+"\nUnanswered: "+r.un;
 }
 $("copy").addEventListener("click",()=>{
   const text=summary(),msg=$("copyMsg");

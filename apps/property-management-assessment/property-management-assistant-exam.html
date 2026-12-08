@@ -144,20 +144,7 @@ function renderResult(result){
   top.append(el("span","eyebrow","Results · "+name),v,el("p","",bd[1]));
   const secs=el("div","panel stack");secs.append(el("h2","","By section"));
   D.sections.forEach(t=>{const [earned,maximum]=result.section_scores[t].split("/").map(Number);const d=el("div","sec");d.append(el("span","",t),el("b","",earned.toFixed(1)+" / "+maximum.toFixed(1)));const bt=el("div","bt"),f=el("i");f.style.width=(earned/maximum*100)+"%";bt.append(f);d.append(bt);secs.append(d)});
-  const rv=el("div","panel stack"),head=el("div","row");
-  head.append(el("h2","","Answer review"));
-  const fa=el("button","primary","All"),fm=el("button","","Not full marks");head.append(fa,fm);rv.append(head);
-  const list=el("div","stack");rv.append(list);
-  const draw=only=>{list.replaceChildren();fa.className=only?"":"primary";fm.className=only?"primary":"";
-    result.answers.forEach(answer=>{const full=answer.result==="Correct",partial=answer.result==="Partial";if(only&&full)return;
-      const d=el("div","rev "+(full?"ok":partial?"part":"no"));
-      d.append(el("span","qnum","Q"+answer.number+" · "+answer.topic+" · "+Number(answer.earned).toFixed(2)+" marks"),el("p","",answer.question));
-      if(full)d.append(el("p","ok-t","Correct: "+answer.correctAnswer));
-      else{d.append(el("p",partial?"warn-t":"no-t","Your answer: "+(answer.candidateAnswer||"none")+(partial?" (partial credit)":"")));d.append(el("p","ok-t","Best answer: "+answer.correctAnswer))}
-      d.append(el("p","muted",answer.explanation));list.append(d)});
-    if(!list.children.length)list.append(el("p","muted","Full marks on every question."))};
-  fa.onclick=()=>draw(false);fm.onclick=()=>draw(true);draw(false);
-  R.append(top,secs,rv);
+  R.append(top,secs);
 }
 function submit(autoSubmitted=false){
   if(done)return;done=true;clearInterval(tick);

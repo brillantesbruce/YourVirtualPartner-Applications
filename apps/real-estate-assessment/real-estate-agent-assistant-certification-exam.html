@@ -144,20 +144,7 @@ function renderResult(result){
   top.append(el("span","eyebrow","Results · "+name),v,el("p","",band[1]));
   const secs=el("div","panel stack");secs.append(el("h2","","By section"));
   D.sections.forEach(section=>{const [earned,maximum]=result.section_scores[section].split("/").map(Number);const d=el("div","sec");d.append(el("span","",section),el("b","",earned+" / "+maximum));const bt=el("div","bt"),f=el("i");f.style.width=(earned/maximum*100)+"%";bt.append(f);d.append(bt);secs.append(d)});
-  const rv=el("div","panel stack"),head=el("div","row");
-  head.append(el("h2","","Answer review"));
-  const fa=el("button","primary","All"),fm=el("button","","Missed only");head.append(fa,fm);rv.append(head);
-  const list=el("div","stack");rv.append(list);
-  const draw=only=>{list.replaceChildren();fa.className=only?"":"primary";fm.className=only?"primary":"";
-    result.answers.forEach(answer=>{const correct=answer.result==="Correct";if(only&&correct)return;
-      const d=el("div","rev "+(correct?"ok":"no"));
-      d.append(el("span","qnum","Q"+answer.number+" · "+answer.topic),el("p","",answer.question));
-      d.append(el("p",correct?"ok-t":"no-t",correct?"Correct: "+answer.correctAnswer:"Your answer: "+(answer.candidateAnswer||"none")));
-      if(!correct)d.append(el("p","ok-t","Correct: "+answer.correctAnswer));
-      d.append(el("p","muted",answer.explanation));list.append(d)});
-    if(!list.children.length)list.append(el("p","muted","No missed questions."))};
-  fa.onclick=()=>draw(false);fm.onclick=()=>draw(true);draw(false);
-  R.append(top,secs,rv);
+  R.append(top,secs);
 }
 function submit(autoSubmitted=false){
   if(done)return;done=true;clearInterval(tick);

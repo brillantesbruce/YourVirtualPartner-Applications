@@ -854,35 +854,6 @@
     ]));
     shell.appendChild(submissionStatus);
 
-    var table = el("table", { class: "results-table" });
-    var thead = el("thead", {}, [el("tr", {}, [
-      el("th", {}, [text("Q")]),
-      el("th", {}, [text("Topic")]),
-      el("th", {}, [text("Candidate")]),
-      el("th", {}, [text("Correct")]),
-      el("th", {}, [text("Result")]),
-      el("th", {}, [text("Time")])
-    ])]);
-    table.appendChild(thead);
-    var tbody = el("tbody");
-    QUESTIONS.forEach(function (q, i) {
-      var given = state.answers[i];
-      var isCorrect = given === q.correct;
-      var givenLabel = given === null || given === undefined ? "\u2014" : LETTERS[given];
-      var verdictText = given === null || given === undefined ? "Skipped" : (isCorrect ? "Correct" : "Incorrect");
-      var verdictCls = given === null || given === undefined ? "skipped" : (isCorrect ? "correct" : "incorrect");
-      tbody.appendChild(el("tr", {}, [
-        el("td", {}, [text(String(q.num))]),
-        el("td", { class: "topic-cell" }, [text(q.topic)]),
-        el("td", {}, [text(givenLabel)]),
-        el("td", {}, [text(LETTERS[q.correct])]),
-        el("td", {}, [el("span", { class: "verdict " + verdictCls }, [text(verdictText)])]),
-        el("td", {}, [text(state.timeUsed[i] + "s")])
-      ]));
-    });
-    table.appendChild(tbody);
-    shell.appendChild(table);
-
     var actions = el("div", { class: "results-actions" });
     var printBtn = el("button", { class: "ghost" }, [text("Print / Save Results")]);
     printBtn.addEventListener("click", function () { window.print(); });

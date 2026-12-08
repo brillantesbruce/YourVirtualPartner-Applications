@@ -170,8 +170,6 @@ header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
     <span class="meta" id="copyMsg" style="align-self:center"></span>
   </div>
   <textarea id="copyFallback" hidden readonly style="width:100%;min-height:160px;font:13px var(--f-mono);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px"></textarea>
-  <h2>Answer review</h2>
-  <div class="review" id="rList"></div>
 </section>
 
 </main>
@@ -276,19 +274,7 @@ function finish(){
   $("rScore").innerHTML=score+"<small> / "+Q.length+"</small>";
   const p=$("rPill");p.textContent=passed?"Pass":"Not passed";p.className="pill "+(passed?"pass":"fail");
   $("rPct").textContent=Math.round(score/Q.length*100)+"% · pass mark "+PASS+"/"+Q.length;
-  const list=$("rList");list.innerHTML="";
-  Q.forEach((q,i)=>{
-    const a=S.ans[i],ok=a===q.a;
-    const d=document.createElement("div");d.className="ritem "+(ok?"ok":"no");
-    const m=document.createElement("span");m.className="mark";m.textContent=ok?"✓":"✗";
-    const t=document.createElement("span");t.className="t";t.textContent=(i+1)+". "+q.t;
-    const x=document.createElement("span");x.className="a";
-    x.innerHTML=ok?`Answered <b>${L[a]}</b>`:`Answered <b>${a===null?"—":L[a]}</b> · Correct <b>${L[q.a]}</b>: `;
-    if(!ok)x.append(document.createTextNode(q.o[q.a]));
-    d.append(m,t,x);list.appendChild(d);
-  });
-  S.summary=[`Financial Planner Associate — Exam 1`,`Candidate: ${S.name}`+(S.email?` <${S.email}>`:""),`Completed: ${when}`,`Time used: ${fmt(used)}${S.auto?" (time expired)":""}`,`Score: ${score}/${Q.length} (${Math.round(score/Q.length*100)}%) — ${passed?"PASS":"NOT PASSED"}`,``,`Responses:`,
-    ...Q.map((q,i)=>`${String(i+1).padStart(2)}. ${S.ans[i]===null?"—":L[S.ans[i]]} ${S.ans[i]===q.a?"✓":"✗ (correct "+L[q.a]+")"}`)].join("\n");
+  S.summary=[`Financial Planner Associate — Exam 1`,`Candidate: ${S.name}`+(S.email?` <${S.email}>`:""),`Completed: ${when}`,`Time used: ${fmt(used)}${S.auto?" (time expired)":""}`,`Score: ${score}/${Q.length} (${Math.round(score/Q.length*100)}%) — ${passed?"PASS":"NOT PASSED"}`].join("\n");
   const saveStatus=$("saveStatus");
   saveStatus.textContent="Saving your result…";
   fetch("/.netlify/functions/submit-result",{
